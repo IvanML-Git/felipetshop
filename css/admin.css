@@ -1,0 +1,216 @@
+/* ==========================================================================
+   ESTILOS DEL PANEL ADMINISTRADOR - FELIPET SHOP
+   Hereda variables de css/variables.css y base de css/styles.css.
+   ========================================================================== */
+
+.admin-main {
+  padding: 36px 0 64px;
+}
+
+.admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-top h1 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  color: var(--texto-principal);
+}
+
+.admin-top p {
+  color: var(--texto-secundario);
+  font-size: 0.96rem;
+}
+
+.admin-acciones-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-card {
+  background-color: var(--bg-blanco);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-lg);
+  padding: 24px;
+  box-shadow: var(--sombra-suave);
+}
+
+.admin-card h2 {
+  font-size: 1.22rem;
+  margin-bottom: 14px;
+  color: var(--texto-principal);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.admin-preview-box {
+  border: 1px dashed var(--borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--bg-crema-suave);
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--texto-secundario);
+  font-size: 0.86rem;
+  text-align: center;
+  padding: 12px;
+}
+
+.admin-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.admin-lista-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-item {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--bg-crema);
+}
+
+.admin-item-thumb {
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--bg-crema-suave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--borde-suave);
+}
+
+.admin-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-item-info h3 {
+  font-size: 1rem;
+  color: var(--texto-principal);
+  margin-bottom: 3px;
+}
+
+.admin-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+  margin-bottom: 4px;
+}
+
+.admin-tag {
+  background-color: var(--acento-verde-suave);
+  color: var(--acento-verde-oscuro);
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.admin-item-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-admin-sm {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde-suave);
+  background-color: var(--bg-blanco);
+  color: var(--texto-principal);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-admin-sm:hover {
+  border-color: var(--acento-primario);
+  color: var(--acento-primario-hover);
+}
+
+.btn-admin-sm.peligro {
+  color: var(--acento-alerta);
+}
+
+.btn-admin-sm.peligro:hover {
+  border-color: var(--acento-alerta);
+  background-color: var(--acento-alerta-suave);
+}
+
+.admin-nota {
+  margin-top: 16px;
+  background-color: var(--acento-verde-suave);
+  border: 1px solid rgba(46, 125, 91, 0.2);
+  color: var(--acento-verde-oscuro);
+  border-radius: var(--radio-md);
+  padding: 12px 14px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 920px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-item {
+    grid-template-columns: 60px 1fr;
+  }
+
+  .admin-item-acciones {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

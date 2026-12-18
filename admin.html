@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | FeliPet Shop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="contenedor header-inner">
+      <a href="index.html" class="marca">
+        <span class="marca-logo" id="adminMarcaLogo" aria-hidden="true"></span>
+        <span class="marca-texto" id="adminMarcaTexto">FeliPet Shop • Admin</span>
+      </a>
+
+      <div class="header-acciones">
+        <a href="index.html" class="btn-secundario">Volver a la tienda</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="contenedor">
+      <div class="admin-top">
+        <div>
+          <h1>Panel del Administrador</h1>
+          <p>Cargá productos nuevos con categoría, precio y foto para que aparezcan en el catálogo.</p>
+        </div>
+        <div class="admin-acciones-top">
+          <button type="button" class="btn-primario" id="btnNuevoProducto">+ Ingresar producto</button>
+          <button type="button" class="btn-secundario" id="btnCopiarCodigo">Copiar para productos.js</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Formulario para ingresar/editar producto -->
+        <section class="admin-card">
+          <h2 id="formTitulo">Ingresar nuevo producto</h2>
+          <form class="admin-form" id="formProducto">
+            <input type="hidden" id="prodId" />
+
+            <div class="campo-grupo">
+              <label for="prodNombre">Nombre del producto</label>
+              <input type="text" id="prodNombre" class="campo-control" placeholder="Ej: Alimento Royal Canin 15kg" required />
+            </div>
+
+            <div class="admin-row-2">
+              <div class="campo-grupo">
+                <label for="prodCategoria">Categoría</label>
+                <select id="prodCategoria" class="campo-control"></select>
+              </div>
+
+              <div class="campo-grupo">
+                <label for="prodMascota">Mascota</label>
+                <select id="prodMascota" class="campo-control">
+                  <option value="perro">Perros</option>
+                  <option value="gato">Gatos</option>
+                  <option value="ambos">Perros y Gatos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="prodPrecio">Precio en pesos (dejalo vacío si es "Consultar precio")</label>
+              <input type="number" id="prodPrecio" class="campo-control" min="0" step="1" placeholder="Ej: 18500" />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="prodFotoArchivo">Foto del producto (subí una imagen)</label>
+              <input type="file" id="prodFotoArchivo" class="campo-control" accept="image/*" />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="prodFotoUrl">O pegá el enlace (URL) de la foto</label>
+              <input type="url" id="prodFotoUrl" class="campo-control" placeholder="https://..." />
+            </div>
+
+            <div class="admin-preview-box" id="previewFoto"></div>
+            <button type="button" class="btn-admin-sm" id="btnQuitarFoto" hidden>Quitar foto</button>
+
+            <div class="campo-grupo">
+              <label for="prodDescripcion">Descripción</label>
+              <textarea id="prodDescripcion" class="campo-control" rows="3" placeholder="Detalles, peso, talles o sabores disponibles..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primario" style="width:100%;">Guardar producto</button>
+            <button type="button" class="btn-secundario" id="btnCancelarEdicion" hidden style="width:100%;">Cancelar edición</button>
+          </form>
+
+          <div class="admin-nota">
+            <strong>Importante:</strong> los cambios se guardan en el <code>localStorage</code> de este navegador (clave <code>felipet_productos</code>). Si publicás la web en internet y querés que todos vean tus productos sin base de datos, usá <strong>"Copiar para productos.js"</strong> y pegalo en <code>js/productos.js</code>.
+          </div>
+        </section>
+
+        <!-- Listado de productos cargados -->
+        <section class="admin-card">
+          <div class="admin-lista-header">
+            <div>
+              <h2>Productos en catálogo</h2>
+              <span id="adminContador" style="font-size:0.86rem;color:var(--texto-secundario);"></span>
+            </div>
+            <button type="button" class="btn-admin-sm" id="btnRestaurarMuestra">Restaurar de muestra</button>
+          </div>
+          <div class="admin-lista" id="adminListaProductos"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-carrito" id="toastAdmin" role="status" aria-live="polite"></div>
+
+  <script src="js/variables.js"></script>
+  <script src="js/iconos.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

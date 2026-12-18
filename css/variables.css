@@ -1,0 +1,48 @@
+/* ==========================================================================
+   VARIABLES DE DISEÑO (CSS) - FELIPET SHOP
+   Paleta armonizada con el logo oficial de FeliPET (magenta, azul petróleo
+   y crema suave). Editá acá los colores, tipografías, bordes y sombras.
+   ========================================================================== */
+:root {
+  /* Paleta cálida principal */
+  --bg-crema: #fffcfd;
+  --bg-crema-suave: #fdf4f7;
+  --bg-blanco: #ffffff;
+
+  /* Textos (azul petróleo del perrito y tipografía del logo) */
+  --texto-principal: #1e2e38;
+  --texto-secundario: #586670;
+  --texto-claro: #fdf4f7;
+  --texto-claro-suave: #cfd8de;
+  --texto-footer-copy: #9fb0ba;
+  --link-claro: #ffc3d8;
+
+  /* Acentos (magenta del corazón del logo + verde para envíos/WhatsApp) */
+  --acento-primario: #e81762;
+  --acento-primario-hover: #c71051;
+  --acento-primario-suave: #fdeaf1;
+  --acento-verde: #267b5b;
+  --acento-verde-oscuro: #1c5f46;
+  --acento-verde-suave: #eaf5f0;
+  --acento-alerta: #b43c2f;
+  --acento-alerta-suave: #fdeceb;
+
+  /* Bordes y radios */
+  --borde-suave: #f0dfe6;
+  --radio-sm: 10px;
+  --radio-md: 16px;
+  --radio-lg: 22px;
+  --radio-boton: 18px 6px 18px 6px;
+  --radio-boton-hover: 6px 18px 6px 18px;
+
+  /* Sombras y transiciones */
+  --sombra-suave: 0 6px 20px rgba(30, 46, 56, 0.06);
+  --sombra-hover: 0 12px 28px rgba(30, 46, 56, 0.12);
+  --transicion-cine: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Tipografías y medidas */
+  --fuente-base: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fuente-titulos: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  --ancho-maximo: 1200px;
+  --transicion-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
