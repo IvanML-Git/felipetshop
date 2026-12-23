@@ -125,20 +125,33 @@ const productosPorDefecto = [
 ];
 
 /**
- * Carga los productos desde localStorage (para el futuro admin.html)
- * o devuelve los productos de muestra por defecto.
+ * Devuelve productos de muestra si el panel o MongoDB todavía no están disponibles.
  */
 function cargarProductos() {
+  return productosPorDefecto;
+}
+
+/**
+ * Lee el catálogo compartido en MongoDB mediante el servidor de la tienda.
+ */
+async function cargarProductosDesdeJson() {
   try {
-    const guardados = localStorage.getItem(CONFIG_NEGOCIO.claveStorageAdmin);
-    if (guardados) {
-      const parsed = JSON.parse(guardados);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
+    const respuestaApi = await fetch("/api/catalogo");
+    if (!respuestaApi.ok) throw new Error("HTTP " + respuestaApi.status);
+    const catalogo = await respuestaApi.json();
+    if (Array.isArray(catalogo.productos)) return catalogo.productos;
   } catch (error) {
-    console.warn("No se pudieron leer productos guardados; se usan los de muestra.", error);
+    console.warn("No se pudo cargar el catálogo de MongoDB.", error);
   }
+
+  try {
+    const respuestaJson = await fetch("data/productos.json");
+    if (!respuestaJson.ok) throw new Error("HTTP " + respuestaJson.status);
+    const productosJson = await respuestaJson.json();
+    if (Array.isArray(productosJson)) return productosJson;
+  } catch (error) {
+    console.warn("No se pudo cargar data/productos.json; se usan los productos de muestra.", error);
+  }
+
   return productosPorDefecto;
 }

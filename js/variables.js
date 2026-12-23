@@ -26,6 +26,8 @@ const CONFIG_NEGOCIO = {
 
   // Clave donde se guardan los productos creados desde admin.html
   claveStorageAdmin: "felipet_productos",
+  // Clave donde se guardan las categorías creadas desde admin.html
+  claveStorageCategorias: "felipet_categorias",
   // Clave donde se guarda el carrito del cliente
   claveStorageCarrito: "felipet_carrito"
 };
@@ -157,7 +159,7 @@ const OPINIONES_MAPS = {
   ]
 };
 
-const CATEGORIAS = [
+let CATEGORIAS = [
   {
     id: "alimentos",
     nombre: "Alimentos",

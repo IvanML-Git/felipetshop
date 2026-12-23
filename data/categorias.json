@@ -1,0 +1,26 @@
+[
+  {
+    "id": "alimentos",
+    "nombre": "Alimentos",
+    "descripcion": "Balanceados y premios para perros y gatos.",
+    "colorFondo": "#fdeaf1"
+  },
+  {
+    "id": "accesorios",
+    "nombre": "Accesorios",
+    "descripcion": "Paseo, descanso y alimentación para el día a día.",
+    "colorFondo": "#eaf4ef"
+  },
+  {
+    "id": "juguetes",
+    "nombre": "Juguetes",
+    "descripcion": "Entretenimiento y estimulación para compartir momentos juntos.",
+    "colorFondo": "#f8f2e4"
+  },
+  {
+    "id": "higiene",
+    "nombre": "Higiene",
+    "descripcion": "Cuidado del pelaje y limpieza diaria de su espacio.",
+    "colorFondo": "#edf3f6"
+  }
+]

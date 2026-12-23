@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "nombre": "Alimento Balanceado Perro Adulto",
+    "categoria": "alimentos",
+    "mascota": "perro",
+    "descripcion": "Nutrición completa diaria para perros adultos.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 2,
+    "nombre": "Alimento Balanceado Gato",
+    "categoria": "alimentos",
+    "mascota": "gato",
+    "descripcion": "Fórmula pensada para el cuidado diario de tu gato.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 3,
+    "nombre": "Snacks y Premios",
+    "categoria": "alimentos",
+    "mascota": "ambos",
+    "descripcion": "Bocados ideales para premiar y mimar a tu mascota.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 4,
+    "nombre": "Collar y Correa de Paseo",
+    "categoria": "accesorios",
+    "mascota": "perro",
+    "descripcion": "Conjunto cómodo y resistente para salir a pasear.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 5,
+    "nombre": "Comedero y Bebedero",
+    "categoria": "accesorios",
+    "mascota": "ambos",
+    "descripcion": "Práctico y fácil de limpiar para el agua o alimento diario.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 6,
+    "nombre": "Cama o Colchoneta",
+    "categoria": "accesorios",
+    "mascota": "gato",
+    "descripcion": "Descanso suave y abrigado para tu mascota.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 7,
+    "nombre": "Pelota Interactiva",
+    "categoria": "juguetes",
+    "mascota": "perro",
+    "descripcion": "Ideal para juegos activos y ejercicio diario.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 8,
+    "nombre": "Caña con Plumas",
+    "categoria": "juguetes",
+    "mascota": "gato",
+    "descripcion": "Estimula el juego y el movimiento natural de tu gato.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 9,
+    "nombre": "Mordedor Resistente",
+    "categoria": "juguetes",
+    "mascota": "perro",
+    "descripcion": "Juguete pensado para morder y entretenerse.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 10,
+    "nombre": "Shampoo para Mascotas",
+    "categoria": "higiene",
+    "mascota": "perro",
+    "descripcion": "Limpieza suave para dejar el pelaje limpio.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 11,
+    "nombre": "Piedras Sanitarias",
+    "categoria": "higiene",
+    "mascota": "gato",
+    "descripcion": "Higiene práctica para la bandeja sanitaria de tu gato.",
+    "precio": null,
+    "imagen": ""
+  },
+  {
+    "id": 12,
+    "nombre": "Cepillo para Pelaje",
+    "categoria": "higiene",
+    "mascota": "ambos",
+    "descripcion": "Ayuda a desenredar y mantener el pelo prolijo.",
+    "precio": null,
+    "imagen": ""
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "felipetshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tienda FeliPet Shop con catálogo administrable en MongoDB",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

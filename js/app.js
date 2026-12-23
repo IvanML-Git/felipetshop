@@ -2,11 +2,23 @@
    LÓGICA PRINCIPAL, CARRITO Y EFECTOS CINEMATOGRÁFICOS - FELIPET SHOP
    ========================================================================== */
 
-// 1. Construye las secciones dinámicas a partir de variables.js
-renderizarEstructuraDesdeVariables();
+// Inicializa el catálogo compartido antes de crear filtros y secciones.
+async function iniciarAplicacion() {
+  let catalogoInicial = null;
+  try {
+    const respuestaCatalogo = await fetch("/api/catalogo");
+    if (!respuestaCatalogo.ok) throw new Error("HTTP " + respuestaCatalogo.status);
+    catalogoInicial = await respuestaCatalogo.json();
+    if (Array.isArray(catalogoInicial.categorias) && catalogoInicial.categorias.length > 0) {
+      CATEGORIAS = catalogoInicial.categorias;
+    }
+  } catch (error) {
+    console.warn("No se pudo cargar MongoDB; se muestran las categorías locales.", error);
+  }
+  renderizarEstructuraDesdeVariables();
 
-// 2. Carga los productos (desde localStorage o datos de muestra)
-const productos = cargarProductos();
+// 2. Carga los productos desde la API o, si MongoDB no está disponible, desde JSON.
+let productos = [];
 
 // 3. Estado de filtros y carrito
 const estadoFiltros = {
@@ -737,8 +749,18 @@ function iniciarEfectosCinematograficos() {
 }
 
 // Renderizado inicial
-renderizarCatalogo();
-renderizarCarrito();
-iniciarRuletaHero();
-iniciarSplashEnLogos();
-iniciarEfectosCinematograficos();
+async function iniciarCatalogo() {
+  productos = catalogoInicial && Array.isArray(catalogoInicial.productos)
+    ? catalogoInicial.productos
+    : await cargarProductosDesdeJson();
+  renderizarCatalogo();
+  renderizarCarrito();
+  iniciarRuletaHero();
+  iniciarSplashEnLogos();
+  iniciarEfectosCinematograficos();
+}
+
+iniciarCatalogo();
+}
+
+iniciarAplicacion();

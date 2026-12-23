@@ -18,7 +18,24 @@
 </head>
 <body>
 
-  <header class="header">
+  <section class="admin-login" id="adminLogin" aria-label="Acceso administrador">
+    <form class="admin-login-card" id="formLogin">
+      <img src="img/logo-felipet.png" alt="FeliPet Shop" />
+      <h1>Acceso administrador</h1>
+      <div class="campo-grupo">
+        <label for="loginUsuario">Usuario</label>
+        <input type="text" id="loginUsuario" class="campo-control" autocomplete="username" required />
+      </div>
+      <div class="campo-grupo">
+        <label for="loginClave">Contraseña</label>
+        <input type="password" id="loginClave" class="campo-control" autocomplete="current-password" required />
+      </div>
+      <p class="admin-login-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn-primario" style="width:100%;">Ingresar</button>
+    </form>
+  </section>
+
+  <header class="header" hidden>
     <div class="contenedor header-inner">
       <a href="index.html" class="marca">
         <span class="marca-logo" id="adminMarcaLogo" aria-hidden="true"></span>
@@ -27,11 +44,12 @@
 
       <div class="header-acciones">
         <a href="index.html" class="btn-secundario">Volver a la tienda</a>
+        <button type="button" class="btn-secundario" id="btnCerrarSesion">Cerrar sesión</button>
       </div>
     </div>
   </header>
 
-  <main class="admin-main">
+  <main class="admin-main" hidden>
     <div class="contenedor">
       <div class="admin-top">
         <div>
@@ -40,11 +58,34 @@
         </div>
         <div class="admin-acciones-top">
           <button type="button" class="btn-primario" id="btnNuevoProducto">+ Ingresar producto</button>
-          <button type="button" class="btn-secundario" id="btnCopiarCodigo">Copiar para productos.js</button>
+          <button type="button" class="btn-secundario" id="btnCopiarCodigo">Descargar productos.json</button>
+          <button type="button" class="btn-secundario" id="btnDescargarCategorias">Descargar categorias.json</button>
+          <button type="button" class="btn-secundario" id="btnImportarRespaldo">Importar respaldo JSON</button>
+          <input type="file" id="inputImportarRespaldo" accept="application/json,.json" hidden />
         </div>
       </div>
 
       <div class="admin-grid">
+        <section class="admin-card">
+          <h2>Crear categoría</h2>
+          <form class="admin-form" id="formCategoria">
+            <div class="campo-grupo">
+              <label for="categoriaNombre">Nombre</label>
+              <input type="text" id="categoriaNombre" class="campo-control" placeholder="Ej: Tendencia" required />
+            </div>
+            <div class="campo-grupo">
+              <label for="categoriaDescripcion">Descripción</label>
+              <input type="text" id="categoriaDescripcion" class="campo-control" placeholder="Descripción breve" />
+            </div>
+            <div class="campo-grupo">
+              <label for="categoriaColor">Color de fondo</label>
+              <input type="color" id="categoriaColor" class="campo-control" value="#fdeaf1" />
+            </div>
+            <button type="submit" class="btn-primario" style="width:100%;">Agregar categoría</button>
+          </form>
+          <div class="admin-categorias" id="listaCategorias"></div>
+        </section>
+
         <!-- Formulario para ingresar/editar producto -->
         <section class="admin-card">
           <h2 id="formTitulo">Ingresar nuevo producto</h2>
@@ -100,7 +141,7 @@
           </form>
 
           <div class="admin-nota">
-            <strong>Importante:</strong> los cambios se guardan en el <code>localStorage</code> de este navegador (clave <code>felipet_productos</code>). Si publicás la web en internet y querés que todos vean tus productos sin base de datos, usá <strong>"Copiar para productos.js"</strong> y pegalo en <code>js/productos.js</code>.
+            <strong>Guardado automático:</strong> los cambios se guardan en MongoDB y se muestran en la tienda. Para editar, el servidor debe estar abierto. Podés descargar e importar respaldos JSON desde los botones de arriba.
           </div>
         </section>
 

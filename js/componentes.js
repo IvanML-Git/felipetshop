@@ -88,7 +88,8 @@ function renderizarMediaHTML(producto) {
    Plantillas de tarjetas y secciones
    -------------------------------------------------------------------------- */
 function crearTarjetaProducto(producto) {
-  const colorFondo = coloresPorCategoria[producto.categoria] || "#faf5ee";
+  const categoriaActual = CATEGORIAS.find((categoria) => String(categoria.id) === String(producto.categoria));
+  const colorFondo = (categoriaActual && categoriaActual.colorFondo) || coloresPorCategoria[producto.categoria] || "#faf5ee";
 
   return `
     <article class="tarjeta-producto">
@@ -213,7 +214,6 @@ function renderizarEstructuraDesdeVariables() {
   btnIgHeader.innerHTML = `${ICONOS.instagram}<span>${escaparHTML(CONFIG_NEGOCIO.instagramUsuario)}</span>`;
 
   document.getElementById("btnCarritoIcono").innerHTML = ICONOS.carrito(17);
-  document.getElementById("btnAdminLink").innerHTML = ICONOS.admin;
 
   // 2. Portada Hero (Izquierda: logo splash + texto grande + direcciones)
   document.getElementById("splashLogo").innerHTML = logoHTML;
@@ -455,7 +455,6 @@ function renderizarEstructuraDesdeVariables() {
       <p>${escaparHTML(CONFIG_NEGOCIO.horario)}</p>
       <p style="margin-top: 14px;"><a href="#catalogo" class="footer-link-simple">Ver catálogo</a></p>
       <p><a href="#sucursales" class="footer-link-simple">Cómo llegar</a></p>
-      <p><a href="admin.html" class="footer-link-simple">Panel Administrador</a></p>
     </div>
   `;
 

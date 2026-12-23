@@ -1,12 +1,17 @@
-/* ==========================================================================
-   LÓGICA DEL PANEL ADMINISTRADOR - FELIPET SHOP
-   Permite crear, editar, eliminar y exportar productos en localStorage.
-   ========================================================================== */
+/* ======================================================================
+   PANEL DE ADMINISTRACIÓN - FELIPET SHOP
+   Los cambios del catálogo se guardan en la API local y MongoDB.
+   ====================================================================== */
 
-let listaProductos = cargarProductos().map((p) => ({ ...p }));
-let imagenActualDataUrl = "";
-
-// Referencias al DOM
+const API_BASE = "/api";
+const adminLogin = document.getElementById("adminLogin");
+const formLogin = document.getElementById("formLogin");
+const loginUsuario = document.getElementById("loginUsuario");
+const loginClave = document.getElementById("loginClave");
+const loginError = document.getElementById("loginError");
+const adminHeader = document.querySelector(".header");
+const adminMain = document.querySelector(".admin-main");
+const btnCerrarSesion = document.getElementById("btnCerrarSesion");
 const adminMarcaLogo = document.getElementById("adminMarcaLogo");
 const adminMarcaTexto = document.getElementById("adminMarcaTexto");
 const formProducto = document.getElementById("formProducto");
@@ -27,15 +32,106 @@ const adminListaProductos = document.getElementById("adminListaProductos");
 const adminContador = document.getElementById("adminContador");
 const btnRestaurarMuestra = document.getElementById("btnRestaurarMuestra");
 const btnCopiarCodigo = document.getElementById("btnCopiarCodigo");
+const btnDescargarCategorias = document.getElementById("btnDescargarCategorias");
+const btnImportarRespaldo = document.getElementById("btnImportarRespaldo");
+const inputImportarRespaldo = document.getElementById("inputImportarRespaldo");
 const toastAdmin = document.getElementById("toastAdmin");
+const formCategoria = document.getElementById("formCategoria");
+const categoriaNombre = document.getElementById("categoriaNombre");
+const categoriaDescripcion = document.getElementById("categoriaDescripcion");
+const categoriaColor = document.getElementById("categoriaColor");
+const listaCategorias = document.getElementById("listaCategorias");
 
-// Inicializar cabecera y selectores desde variables.js
-adminMarcaLogo.innerHTML = `<img src="${escaparHTML(CONFIG_NEGOCIO.logoImagen)}" alt="Logo ${escaparHTML(CONFIG_NEGOCIO.nombre)}" />`;
-adminMarcaTexto.textContent = `${CONFIG_NEGOCIO.nombre} • Admin`;
+let listaProductos = [];
+let imagenActualDataUrl = "";
+let toastTimerAdmin = null;
 
-selectCategoria.innerHTML = CATEGORIAS
-  .map((c) => `<option value="${c.id}">${c.nombre}</option>`)
-  .join("");
+adminMarcaLogo.innerHTML = '<img src="' + escaparHTML(CONFIG_NEGOCIO.logoImagen) + '" alt="Logo ' + escaparHTML(CONFIG_NEGOCIO.nombre) + '" />';
+adminMarcaTexto.textContent = CONFIG_NEGOCIO.nombre + " • Admin";
+
+async function api(ruta, opciones) {
+  const config = Object.assign({ credentials: "same-origin" }, opciones || {});
+  config.headers = Object.assign({}, config.headers || {});
+  if (config.body && typeof config.body !== "string") {
+    config.headers["Content-Type"] = "application/json";
+    config.body = JSON.stringify(config.body);
+  }
+  const respuesta = await fetch(API_BASE + ruta, config);
+  let datos = {};
+  try {
+    datos = await respuesta.json();
+  } catch {
+    datos = {};
+  }
+  if (!respuesta.ok) throw new Error(datos.error || "No se pudo completar la operación.");
+  return datos;
+}
+
+function mostrarLogin(mensaje) {
+  adminLogin.hidden = false;
+  adminHeader.hidden = true;
+  adminMain.hidden = true;
+  loginError.textContent = mensaje || "";
+}
+
+async function mostrarPanel() {
+  const catalogo = await api("/catalogo");
+  listaProductos = Array.isArray(catalogo.productos) ? catalogo.productos.map(function (p) { return Object.assign({}, p); }) : [];
+  if (Array.isArray(catalogo.categorias) && catalogo.categorias.length > 0) CATEGORIAS = catalogo.categorias;
+  adminLogin.hidden = true;
+  adminHeader.hidden = false;
+  adminMain.hidden = false;
+  limpiarFormulario();
+  actualizarCategoriasAdmin();
+  renderizarListaAdmin();
+  loginError.textContent = "";
+}
+
+formLogin.addEventListener("submit", async function (evento) {
+  evento.preventDefault();
+  loginError.textContent = "";
+  try {
+    await api("/admin/login", {
+      method: "POST",
+      body: { usuario: loginUsuario.value.trim(), clave: loginClave.value }
+    });
+    loginClave.value = "";
+    await mostrarPanel();
+  } catch (error) {
+    mostrarLogin(error.message);
+  }
+});
+
+btnCerrarSesion.addEventListener("click", async function () {
+  try {
+    await api("/admin/logout", { method: "POST" });
+  } catch (error) {
+    console.warn("No se pudo cerrar la sesión en el servidor.", error);
+  }
+  mostrarLogin("");
+  loginClave.value = "";
+  loginUsuario.focus();
+});
+
+(async function iniciarPanel() {
+  try {
+    const sesion = await api("/admin/session");
+    if (sesion.autenticado) await mostrarPanel();
+    else mostrarLogin("");
+  } catch (error) {
+    mostrarLogin("No se pudo conectar con el servidor. Abrí iniciar.bat y verificá MongoDB.");
+  }
+  if (!adminLogin.hidden) loginUsuario.focus();
+})();
+
+function actualizarCategoriasAdmin() {
+  selectCategoria.innerHTML = CATEGORIAS.map(function (categoria) {
+    return '<option value="' + escaparHTML(categoria.id) + '">' + escaparHTML(categoria.nombre) + "</option>";
+  }).join("");
+  listaCategorias.innerHTML = CATEGORIAS.map(function (categoria) {
+    return '<span class="admin-categoria-tag"><span class="admin-categoria-color" style="background:' + escaparHTML(categoria.colorFondo) + '"></span>' + escaparHTML(categoria.nombre) + "</span>";
+  }).join("");
+}
 
 const formateadorAdmin = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -43,8 +139,67 @@ const formateadorAdmin = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 0
 });
 
+function crearIdCategoria(nombre) {
+  return nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "categoria-" + Date.now();
+}
+
+async function guardarCatalogo(productos, categorias) {
+  await api("/admin/catalogo", {
+    method: "PUT",
+    body: { productos: productos, categorias: categorias }
+  });
+}
+
+formCategoria.addEventListener("submit", async function (evento) {
+  evento.preventDefault();
+  const nombre = categoriaNombre.value.trim();
+  if (!nombre) return;
+  const id = crearIdCategoria(nombre);
+  if (CATEGORIAS.some(function (categoria) { return categoria.id === id; })) {
+    mostrarToastAdmin("Ya existe una categoría con ese nombre.");
+    return;
+  }
+  const nuevasCategorias = CATEGORIAS.concat([{
+    id: id,
+    nombre: nombre,
+    descripcion: categoriaDescripcion.value.trim(),
+    colorFondo: categoriaColor.value
+  }]);
+  try {
+    await guardarCatalogo(listaProductos, nuevasCategorias);
+    CATEGORIAS = nuevasCategorias;
+    actualizarCategoriasAdmin();
+    formCategoria.reset();
+    categoriaColor.value = "#fdeaf1";
+    mostrarToastAdmin("Categoría guardada en MongoDB");
+  } catch (error) {
+    mostrarToastAdmin(error.message);
+  }
+});
+
+btnDescargarCategorias.addEventListener("click", function () {
+  descargarJson("categorias.json", CATEGORIAS);
+  mostrarToastAdmin("Respaldo de categorías descargado");
+});
+
+function descargarJson(nombre, datos) {
+  const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  enlace.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
 function escaparHTML(texto) {
-  return String(texto ?? "")
+  return String(texto === null || texto === undefined ? "" : texto)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -52,57 +207,42 @@ function escaparHTML(texto) {
     .replace(/'/g, "&#39;");
 }
 
-let toastTimerAdmin = null;
-function mostrarToastAdmin(msg) {
-  toastAdmin.textContent = msg;
+function mostrarToastAdmin(mensaje) {
+  toastAdmin.textContent = mensaje;
   toastAdmin.classList.add("visible");
   clearTimeout(toastTimerAdmin);
-  toastTimerAdmin = setTimeout(() => {
+  toastTimerAdmin = setTimeout(function () {
     toastAdmin.classList.remove("visible");
-  }, 2400);
-}
-
-function guardarEnStorage() {
-  try {
-    localStorage.setItem(CONFIG_NEGOCIO.claveStorageAdmin, JSON.stringify(listaProductos));
-    return true;
-  } catch (error) {
-    alert("No se pudo guardar en el navegador (la imagen puede ser muy pesada). Probá con una foto más liviana o una URL.");
-    console.error(error);
-    return false;
-  }
+  }, 2800);
 }
 
 function actualizarPreview(src) {
   if (src && src.trim() !== "") {
-    previewFoto.innerHTML = `<img src="${escaparHTML(src)}" alt="Vista previa del producto" />`;
+    previewFoto.innerHTML = '<img src="' + escaparHTML(src) + '" alt="Vista previa del producto" />';
     btnQuitarFoto.hidden = false;
   } else {
-    previewFoto.innerHTML = `<span>Sin foto seleccionada.<br/>Podés subir una imagen o pegar una URL.</span>`;
+    previewFoto.innerHTML = "<span>Sin foto seleccionada.<br/>Podés subir una imagen o pegar una URL.</span>";
     btnQuitarFoto.hidden = true;
   }
 }
 
-/**
- * Redimensiona una foto subida desde archivo para que entre cómodo en localStorage.
- */
 function procesarArchivoImagen(archivo) {
-  return new Promise((resolve, reject) => {
+  return new Promise(function (resolve, reject) {
     const lector = new FileReader();
-    lector.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxAncho = 640;
-        const escala = img.width > maxAncho ? maxAncho / img.width : 1;
+    lector.onload = function (evento) {
+      const imagen = new Image();
+      imagen.onload = function () {
+        const maxAncho = 960;
+        const escala = imagen.width > maxAncho ? maxAncho / imagen.width : 1;
         const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * escala);
-        canvas.height = Math.round(img.height * escala);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
+        canvas.width = Math.round(imagen.width * escala);
+        canvas.height = Math.round(imagen.height * escala);
+        const contexto = canvas.getContext("2d");
+        contexto.drawImage(imagen, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
       };
-      img.onerror = reject;
-      img.src = ev.target.result;
+      imagen.onerror = reject;
+      imagen.src = evento.target.result;
     };
     lector.onerror = reject;
     lector.readAsDataURL(archivo);
@@ -119,51 +259,33 @@ function limpiarFormulario() {
 }
 
 function renderizarListaAdmin() {
-  adminContador.textContent = `${listaProductos.length} productos cargados`;
-
+  adminContador.textContent = listaProductos.length + (listaProductos.length === 1 ? " producto cargado" : " productos cargados");
   if (listaProductos.length === 0) {
-    adminListaProductos.innerHTML = `
-      <div class="carrito-vacio">
-        No hay productos cargados. Usá el formulario para agregar el primero.
-      </div>
-    `;
+    adminListaProductos.innerHTML = '<div class="carrito-vacio">No hay productos cargados. Usá el formulario para agregar el primero.</div>';
     return;
   }
-
-  adminListaProductos.innerHTML = listaProductos.map((prod) => {
-    const categoriaObj = CATEGORIAS.find((c) => c.id === prod.categoria);
-    const nombreCat = categoriaObj ? categoriaObj.nombre : prod.categoria;
-    const precioTxt = prod.precio !== null && prod.precio !== ""
-      ? formateadorAdmin.format(Number(prod.precio))
+  adminListaProductos.innerHTML = listaProductos.map(function (producto) {
+    const categoria = CATEGORIAS.find(function (item) { return String(item.id) === String(producto.categoria); });
+    const nombreCategoria = categoria ? categoria.nombre : producto.categoria;
+    const precioTexto = producto.precio !== null && producto.precio !== ""
+      ? formateadorAdmin.format(Number(producto.precio))
       : "Consultar precio";
-    const thumb = prod.imagen && prod.imagen.trim() !== ""
-      ? `<img src="${escaparHTML(prod.imagen)}" alt="${escaparHTML(prod.nombre)}" />`
-      : (ICONOS.categorias[prod.categoria] || ICONOS.categorias.accesorios);
-
-    return `
-      <article class="admin-item">
-        <div class="admin-item-thumb">${thumb}</div>
-        <div class="admin-item-info">
-          <h3>${escaparHTML(prod.nombre)}</h3>
-          <div class="admin-item-meta">
-            <span class="admin-tag">${escaparHTML(nombreCat)}</span>
-            <span>Mascota: ${escaparHTML(prod.mascota)}</span>
-            <strong>${precioTxt}</strong>
-          </div>
-          <p style="font-size:0.84rem;color:var(--texto-secundario);">${escaparHTML(prod.descripcion)}</p>
-        </div>
-        <div class="admin-item-acciones">
-          <button type="button" class="btn-admin-sm" data-editar-id="${escaparHTML(prod.id)}">Editar</button>
-          <button type="button" class="btn-admin-sm peligro" data-eliminar-id="${escaparHTML(prod.id)}">Eliminar</button>
-        </div>
-      </article>
-    `;
+    const miniatura = producto.imagen && producto.imagen.trim() !== ""
+      ? '<img src="' + escaparHTML(producto.imagen) + '" alt="' + escaparHTML(producto.nombre) + '" />'
+      : (ICONOS.categorias[producto.categoria] || ICONOS.categorias.accesorios);
+    return '<article class="admin-item">' +
+      '<div class="admin-item-thumb">' + miniatura + "</div>" +
+      '<div class="admin-item-info"><h3>' + escaparHTML(producto.nombre) + "</h3>" +
+      '<div class="admin-item-meta"><span class="admin-tag">' + escaparHTML(nombreCategoria) + "</span>" +
+      '<span>Mascota: ' + escaparHTML(producto.mascota) + "</span><strong>" + precioTexto + "</strong></div>" +
+      '<p style="font-size:0.84rem;color:var(--texto-secundario);">' + escaparHTML(producto.descripcion) + "</p></div>" +
+      '<div class="admin-item-acciones"><button type="button" class="btn-admin-sm" data-editar-id="' + escaparHTML(producto.id) + '">Editar</button>' +
+      '<button type="button" class="btn-admin-sm peligro" data-eliminar-id="' + escaparHTML(producto.id) + '">Eliminar</button></div></article>';
   }).join("");
 }
 
-// Subir foto desde archivo
-inputFotoArchivo.addEventListener("change", async (e) => {
-  const archivo = e.target.files[0];
+inputFotoArchivo.addEventListener("change", async function (evento) {
+  const archivo = evento.target.files[0];
   if (!archivo) return;
   try {
     imagenActualDataUrl = await procesarArchivoImagen(archivo);
@@ -174,20 +296,19 @@ inputFotoArchivo.addEventListener("change", async (e) => {
   }
 });
 
-// Pegar URL de foto
-inputFotoUrl.addEventListener("input", () => {
+inputFotoUrl.addEventListener("input", function () {
   imagenActualDataUrl = inputFotoUrl.value.trim();
   actualizarPreview(imagenActualDataUrl);
 });
 
-btnQuitarFoto.addEventListener("click", () => {
+btnQuitarFoto.addEventListener("click", function () {
   imagenActualDataUrl = "";
   inputFotoArchivo.value = "";
   inputFotoUrl.value = "";
   actualizarPreview("");
 });
 
-btnNuevoProducto.addEventListener("click", () => {
+btnNuevoProducto.addEventListener("click", function () {
   limpiarFormulario();
   inputNombre.focus();
   formProducto.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -195,92 +316,129 @@ btnNuevoProducto.addEventListener("click", () => {
 
 btnCancelarEdicion.addEventListener("click", limpiarFormulario);
 
-// Guardar producto (crear o actualizar)
-formProducto.addEventListener("submit", (e) => {
-  e.preventDefault();
+formProducto.addEventListener("submit", async function (evento) {
+  evento.preventDefault();
   const nombre = inputNombre.value.trim();
   if (!nombre) {
     mostrarToastAdmin("Escribí el nombre del producto.");
     return;
   }
-
-  const precioValor = inputPrecio.value.trim();
-  const precio = precioValor === "" ? null : Number(precioValor);
-  const imagenFinal = (inputFotoUrl.value.trim() || imagenActualDataUrl || "").trim();
-
-  const datosProducto = {
+  const precioTexto = inputPrecio.value.trim();
+  const precio = precioTexto === "" ? null : Number(precioTexto);
+  const producto = {
     id: inputId.value ? Number(inputId.value) : Date.now(),
-    nombre,
+    nombre: nombre,
     categoria: selectCategoria.value,
     mascota: selectMascota.value,
     descripcion: inputDescripcion.value.trim() || "Consultanos por disponibilidad y presentaciones.",
     precio: Number.isNaN(precio) ? null : precio,
-    imagen: imagenFinal
+    imagen: (inputFotoUrl.value.trim() || imagenActualDataUrl || "").trim()
   };
-
+  const siguientesProductos = listaProductos.slice();
   if (inputId.value) {
-    const idx = listaProductos.findIndex((p) => Number(p.id) === Number(inputId.value));
-    if (idx !== -1) listaProductos[idx] = datosProducto;
+    const indice = siguientesProductos.findIndex(function (actual) { return String(actual.id) === String(inputId.value); });
+    if (indice >= 0) siguientesProductos[indice] = producto;
   } else {
-    listaProductos.unshift(datosProducto);
+    siguientesProductos.unshift(producto);
   }
-
-  if (guardarEnStorage()) {
+  try {
+    await guardarCatalogo(siguientesProductos, CATEGORIAS);
+    listaProductos = siguientesProductos;
     renderizarListaAdmin();
     limpiarFormulario();
-    mostrarToastAdmin("Producto guardado en el catálogo");
+    mostrarToastAdmin("Producto guardado en MongoDB");
+  } catch (error) {
+    mostrarToastAdmin(error.message);
   }
 });
 
-// Editar o eliminar desde la lista
-adminListaProductos.addEventListener("click", (e) => {
-  const btnEditar = e.target.closest("[data-editar-id]");
-  if (btnEditar) {
-    const prod = listaProductos.find((p) => String(p.id) === String(btnEditar.dataset.editarId));
-    if (!prod) return;
-
-    inputId.value = prod.id;
-    inputNombre.value = prod.nombre;
-    selectCategoria.value = prod.categoria;
-    selectMascota.value = prod.mascota;
-    inputPrecio.value = prod.precio !== null ? prod.precio : "";
-    inputDescripcion.value = prod.descripcion;
-    imagenActualDataUrl = prod.imagen || "";
-    inputFotoUrl.value = prod.imagen && !prod.imagen.startsWith("data:") ? prod.imagen : "";
+adminListaProductos.addEventListener("click", async function (evento) {
+  const botonEditar = evento.target.closest("[data-editar-id]");
+  if (botonEditar) {
+    const producto = listaProductos.find(function (item) { return String(item.id) === String(botonEditar.dataset.editarId); });
+    if (!producto) return;
+    inputId.value = producto.id;
+    inputNombre.value = producto.nombre;
+    selectCategoria.value = producto.categoria;
+    selectMascota.value = producto.mascota;
+    inputPrecio.value = producto.precio !== null ? producto.precio : "";
+    inputDescripcion.value = producto.descripcion;
+    imagenActualDataUrl = producto.imagen || "";
+    inputFotoUrl.value = producto.imagen && !producto.imagen.startsWith("data:") ? producto.imagen : "";
     actualizarPreview(imagenActualDataUrl);
-
     formTitulo.textContent = "Editando producto";
     btnCancelarEdicion.hidden = false;
     inputNombre.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
-
-  const btnEliminar = e.target.closest("[data-eliminar-id]");
-  if (btnEliminar) {
-    const id = btnEliminar.dataset.eliminarId;
-    listaProductos = listaProductos.filter((p) => String(p.id) !== String(id));
-    if (guardarEnStorage()) {
-      renderizarListaAdmin();
-      mostrarToastAdmin("Producto eliminado");
-    }
+  const botonEliminar = evento.target.closest("[data-eliminar-id]");
+  if (!botonEliminar) return;
+  const id = botonEliminar.dataset.eliminarId;
+  const siguientesProductos = listaProductos.filter(function (producto) { return String(producto.id) !== String(id); });
+  try {
+    await guardarCatalogo(siguientesProductos, CATEGORIAS);
+    listaProductos = siguientesProductos;
+    renderizarListaAdmin();
+    if (String(inputId.value) === String(id)) limpiarFormulario();
+    mostrarToastAdmin("Producto eliminado de MongoDB");
+  } catch (error) {
+    mostrarToastAdmin(error.message);
   }
 });
 
-btnRestaurarMuestra.addEventListener("click", () => {
-  listaProductos = productosPorDefecto.map((p) => ({ ...p }));
-  localStorage.removeItem(CONFIG_NEGOCIO.claveStorageAdmin);
-  renderizarListaAdmin();
-  limpiarFormulario();
-  mostrarToastAdmin("Catálogo restaurado a los productos de muestra");
+btnRestaurarMuestra.addEventListener("click", async function () {
+  if (!confirm("¿Querés reemplazar los productos actuales por los productos de muestra?")) return;
+  const productosMuestra = productosPorDefecto.map(function (producto) { return Object.assign({}, producto); });
+  try {
+    await guardarCatalogo(productosMuestra, CATEGORIAS);
+    listaProductos = productosMuestra;
+    renderizarListaAdmin();
+    limpiarFormulario();
+    mostrarToastAdmin("Catálogo de muestra guardado en MongoDB");
+  } catch (error) {
+    mostrarToastAdmin(error.message);
+  }
 });
 
-btnCopiarCodigo.addEventListener("click", () => {
-  const codigo = `const productosPorDefecto = ${JSON.stringify(listaProductos, null, 2)};`;
-  navigator.clipboard?.writeText(codigo);
-  mostrarToastAdmin("Código copiado para pegar en js/productos.js");
+btnCopiarCodigo.addEventListener("click", function () {
+  descargarJson("productos.json", listaProductos);
+  mostrarToastAdmin("Respaldo de productos descargado");
 });
 
-// Render inicial
+btnImportarRespaldo.addEventListener("click", function () {
+  inputImportarRespaldo.click();
+});
+
+inputImportarRespaldo.addEventListener("change", async function () {
+  const archivo = inputImportarRespaldo.files[0];
+  if (!archivo) return;
+  try {
+    const datos = JSON.parse(await archivo.text());
+    let productos = listaProductos;
+    let categorias = CATEGORIAS;
+    if (Array.isArray(datos)) {
+      if (datos.length > 0 && datos[0] && datos[0].colorFondo !== undefined) categorias = datos;
+      else productos = datos;
+    } else if (datos && typeof datos === "object") {
+      if (Array.isArray(datos.productos)) productos = datos.productos;
+      if (Array.isArray(datos.categorias)) categorias = datos.categorias;
+    } else {
+      throw new Error("El archivo no contiene un respaldo válido.");
+    }
+    if (!confirm("El respaldo reemplazará la lista del mismo tipo que contiene el archivo. ¿Continuar?")) return;
+    await guardarCatalogo(productos, categorias);
+    listaProductos = productos;
+    CATEGORIAS = categorias;
+    actualizarCategoriasAdmin();
+    renderizarListaAdmin();
+    limpiarFormulario();
+    mostrarToastAdmin("Respaldo importado en MongoDB");
+  } catch (error) {
+    mostrarToastAdmin(error.message || "No se pudo importar el respaldo.");
+  } finally {
+    inputImportarRespaldo.value = "";
+  }
+});
+
 actualizarPreview("");
-renderizarListaAdmin();
