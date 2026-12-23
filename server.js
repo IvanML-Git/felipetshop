@@ -2,10 +2,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const os = require("node:os");
 const http = require("node:http");
 const crypto = require("node:crypto");
-const { spawnSync } = require("node:child_process");
+const { MongoClient } = require("mongodb");
 
 const ROOT = __dirname;
 const SESSION_COOKIE = "felipet_admin";
@@ -33,13 +32,14 @@ function cargarVariablesEntorno() {
 
 cargarVariablesEntorno();
 
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || 3000);
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/felipetshop";
-const MONGOSH_PATH = process.env.MONGOSH_PATH || "mongosh";
+const MONGODB_DB = process.env.MONGODB_DB || "felipetshop";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const COOKIE_SECURE = process.env.COOKIE_SECURE === "true";
+const mongoClient = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
 
 if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
   console.error("Falta ADMIN_USERNAME o ADMIN_PASSWORD en el archivo .env.");
@@ -53,38 +53,8 @@ class HttpError extends Error {
   }
 }
 
-function resultadoMongo(script) {
-  const directorioTemporal = fs.mkdtempSync(path.join(os.tmpdir(), "felipet-mongo-"));
-  const archivoScript = path.join(directorioTemporal, "comando.js");
-  const codigo = script + "\nprint('FELIPET_DB_RESULT:' + JSON.stringify(resultado));\n";
-  fs.writeFileSync(archivoScript, codigo, "utf8");
-
-  try {
-    const proceso = spawnSync(
-      MONGOSH_PATH,
-      ["--quiet", "--norc", MONGODB_URI, "--file", archivoScript],
-      {
-        encoding: "utf8",
-        timeout: 30000,
-        maxBuffer: 32 * 1024 * 1024,
-        windowsHide: true
-      }
-    );
-
-    if (proceso.error) throw proceso.error;
-    if (proceso.status !== 0) {
-      const detalle = (proceso.stderr || proceso.stdout || "").trim();
-      throw new Error(detalle || "mongosh terminó con código " + proceso.status);
-    }
-
-    const salida = (proceso.stdout || "").replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, "");
-    const posicion = salida.lastIndexOf("FELIPET_DB_RESULT:");
-    if (posicion < 0) throw new Error("MongoDB no devolvió un resultado legible.");
-    const json = salida.slice(posicion + "FELIPET_DB_RESULT:".length).split(/\r?\n/)[0].trim();
-    return JSON.parse(json);
-  } finally {
-    fs.rmSync(directorioTemporal, { recursive: true, force: true });
-  }
+function coleccionCatalogo() {
+  return mongoClient.db(MONGODB_DB).collection("catalogo");
 }
 
 function leerDatosIniciales(nombre) {
@@ -92,7 +62,7 @@ function leerDatosIniciales(nombre) {
   return JSON.parse(fs.readFileSync(archivo, "utf8"));
 }
 
-function inicializarBase() {
+async function inicializarBase() {
   const documentoInicial = {
     _id: "principal",
     productos: leerDatosIniciales("productos.json"),
@@ -100,34 +70,35 @@ function inicializarBase() {
     origen: "muestra",
     actualizadoEn: new Date().toISOString()
   };
-  const documentoJson = JSON.stringify(documentoInicial);
-  const script =
-    "const coleccion = db.getCollection('catalogo');\n" +
-    "const existente = coleccion.findOne({_id: 'principal'});\n" +
-    "if (!existente) coleccion.insertOne(" + documentoJson + ");\n" +
-    "const resultado = {ok: true, creado: !existente};";
-  return resultadoMongo(script);
+  const resultado = await coleccionCatalogo().updateOne(
+    { _id: "principal" },
+    { $setOnInsert: documentoInicial },
+    { upsert: true }
+  );
+  return { ok: true, creado: resultado.upsertedCount > 0 };
 }
 
-function leerCatalogo() {
-  const script =
-    "const documento = db.getCollection('catalogo').findOne({_id: 'principal'});\n" +
-    "const resultado = documento ? {productos: documento.productos || [], categorias: documento.categorias || [], origen: documento.origen || 'admin'} : null;";
-  return resultadoMongo(script);
+async function leerCatalogo() {
+  const documento = await coleccionCatalogo().findOne({ _id: "principal" });
+  return documento
+    ? {
+        productos: documento.productos || [],
+        categorias: documento.categorias || [],
+        origen: documento.origen || "admin"
+      }
+    : null;
 }
 
-function guardarCatalogo(catalogo) {
-  const documentoJson = JSON.stringify({
+async function guardarCatalogo(catalogo) {
+  const documento = {
     _id: "principal",
     productos: catalogo.productos,
     categorias: catalogo.categorias,
     origen: "admin",
     actualizadoEn: new Date().toISOString()
-  });
-  const script =
-    "db.getCollection('catalogo').replaceOne({_id: 'principal'}, " + documentoJson + ", {upsert: true});\n" +
-    "const resultado = {ok: true};";
-  return resultadoMongo(script);
+  };
+  await coleccionCatalogo().replaceOne({ _id: "principal" }, documento, { upsert: true });
+  return { ok: true };
 }
 
 function normalizarCatalogo(entrada) {
@@ -274,7 +245,7 @@ async function atenderApi(request, response, url) {
   const ruta = url.pathname;
 
   if (ruta === "/api/catalogo" && request.method === "GET") {
-    const catalogo = leerCatalogo();
+    const catalogo = await leerCatalogo();
     if (!catalogo) throw new HttpError(503, "El catálogo todavía no está inicializado en MongoDB.");
     enviarJson(response, 200, { productos: catalogo.productos, categorias: catalogo.categorias });
     return;
@@ -309,7 +280,7 @@ async function atenderApi(request, response, url) {
   if (ruta === "/api/admin/catalogo" && request.method === "PUT") {
     requireAdmin(request);
     const catalogo = normalizarCatalogo(await leerCuerpoJson(request));
-    guardarCatalogo(catalogo);
+    await guardarCatalogo(catalogo);
     enviarJson(response, 200, { ok: true });
     return;
   }
@@ -388,15 +359,16 @@ const server = http.createServer(async function (request, response) {
 server.listen(PORT, HOST, function () {
   console.log("FeliPet Shop listo en http://" + HOST + ":" + PORT);
   console.log("Panel de administración: http://" + HOST + ":" + PORT + "/admin.html");
-  console.log("Base de datos MongoDB: " + MONGODB_URI);
+  console.log("Base de datos MongoDB: " + MONGODB_DB);
 });
 
-try {
-  const inicializacion = inicializarBase();
-  console.log(inicializacion.creado
-    ? "MongoDB inicializada con los productos y categorías de muestra."
-    : "Conexión con MongoDB lista; se conservó el catálogo existente.");
-} catch (error) {
-  console.error("No se pudo inicializar MongoDB. El servidor seguirá activo para mostrar el catálogo JSON.");
-  console.error(error.message);
-}
+inicializarBase()
+  .then(function (inicializacion) {
+    console.log(inicializacion.creado
+      ? "MongoDB inicializada con los productos y categorías de muestra."
+      : "Conexión con MongoDB lista; se conservó el catálogo existente.");
+  })
+  .catch(function (error) {
+    console.error("No se pudo inicializar MongoDB. El servidor seguirá activo para mostrar el catálogo JSON.");
+    console.error(error.message);
+  });

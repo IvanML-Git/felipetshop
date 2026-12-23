@@ -3,7 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "Tienda FeliPet Shop con catálogo administrable en MongoDB",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.7.0"
   }
 }
