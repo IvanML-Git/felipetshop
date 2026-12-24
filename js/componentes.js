@@ -34,6 +34,15 @@ function crearLinkConsulta(mensaje) {
   return crearLinkWhatsApp(mensaje) || CONFIG_NEGOCIO.instagramUrl;
 }
 
+// Se asigna al cargar componentes, sin esperar la respuesta de la API del catálogo.
+const btnWhatsappFlotante = document.getElementById("btnWhatsappFlotante");
+const enlaceWhatsappFlotante = crearLinkWhatsApp(CONFIG_NEGOCIO.mensajeConsultaGeneral);
+if (btnWhatsappFlotante && enlaceWhatsappFlotante) {
+  btnWhatsappFlotante.href = enlaceWhatsappFlotante;
+} else if (btnWhatsappFlotante) {
+  btnWhatsappFlotante.hidden = true;
+}
+
 /**
  * Construye las 3 URLs de Google Maps a partir de una sucursal (o query).
  */
@@ -213,14 +222,6 @@ function renderizarEstructuraDesdeVariables() {
   const btnIgHeader = document.getElementById("btnIgHeader");
   btnIgHeader.href = CONFIG_NEGOCIO.instagramUrl;
   btnIgHeader.innerHTML = `${ICONOS.instagram}<span>${escaparHTML(CONFIG_NEGOCIO.instagramUsuario)}</span>`;
-
-  const btnWhatsappFlotante = document.getElementById("btnWhatsappFlotante");
-  const enlaceWhatsapp = crearLinkWhatsApp(CONFIG_NEGOCIO.mensajeConsultaGeneral);
-  if (enlaceWhatsapp) {
-    btnWhatsappFlotante.href = enlaceWhatsapp;
-  } else {
-    btnWhatsappFlotante.hidden = true;
-  }
 
   document.getElementById("btnCarritoIcono").innerHTML = ICONOS.carrito(17);
 
