@@ -5,12 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FeliPet Shop | Amor por las mascotas</title>
 
-  <!-- Favicon SVG en línea -->
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E81762'/%3E%3Ccircle cx='18' cy='25' r='5.8' fill='%23FFFDF9'/%3E%3Ccircle cx='28' cy='15.5' r='5.8' fill='%23FFFDF9'/%3E%3Ccircle cx='40' cy='16.5' r='5.8' fill='%23FFFDF9'/%3E%3Ccircle cx='48' cy='27' r='5.8' fill='%23FFFDF9'/%3E%3Cpath d='M32 28.5c-8.8 0-15.5 7.8-15.5 14.8 0 5.6 4.7 9.2 10 9.2 2.3 0 3.8-.8 5.5-.8s3.2.8 5.5.8c5.3 0 10-3.6 10-9.2 0-7-6.7-14.8-15.5-14.8z' fill='%23FFFDF9'/%3E%3C/svg%3E"
-  />
+  <!-- Favicon con el logo del negocio -->
+  <link rel="icon" type="image/png" href="img/logo-felipet.png" />
 
   <!-- Tipografías Google Fonts: Fredoka (display expresivo) + Nunito (lectura amigable) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -187,13 +183,12 @@
       </div>
     </section>
 
-    <!-- 5B. OPINIONES DE GOOGLE MAPS -->
+    <!-- 5B. OPINIONES DE CLIENTES -->
     <section class="opiniones-seccion" id="opiniones">
       <div class="contenedor">
         <div class="opiniones-cabecera" id="opinionesCabecera"></div>
         <div class="opiniones-aviso-muestra" id="opinionesAviso" hidden></div>
         <div class="opiniones-grilla" id="opinionesGrilla"></div>
-        <div class="opiniones-acciones" id="opinionesAcciones"></div>
       </div>
     </section>
 
@@ -295,6 +290,22 @@
   </aside>
 
   <div class="toast-carrito" id="toastCarrito" role="status" aria-live="polite"></div>
+
+  <!-- Acceso flotante a WhatsApp -->
+  <a
+    class="btn-whatsapp-flotante"
+    id="btnWhatsappFlotante"
+    href="#"
+    target="_blank"
+    rel="noopener"
+    aria-label="Escribinos por WhatsApp"
+    title="Escribinos por WhatsApp"
+  >
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M16 3.5a12.5 12.5 0 0 0-10.8 18.8L4 28.5l6.3-1.7A12.5 12.5 0 1 0 16 3.5Zm0 22.8a10.2 10.2 0 0 1-5.2-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A10.2 10.2 0 1 1 16 26.3Z" fill="currentColor" />
+      <path d="M11.2 9.7c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.3 2.5 4 6.1 5.4 3 .9 3.6.4 4.2-.1.5-.5.7-1.1.8-1.5.1-.4.1-.8-.1-.9-.2-.2-.4-.3-.8-.5l-2.3-1.1c-.3-.1-.6-.2-.8.2-.2.4-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.3-2.1-2.7-.2-.4 0-.5.2-.7l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7l-1-2.5Z" fill="currentColor" />
+    </svg>
+  </a>
 
   <!-- BOTÓN VOLVER ARRIBA -->
   <button type="button" class="btn-subir" id="btnSubir" aria-label="Volver arriba">

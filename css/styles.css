@@ -2019,7 +2019,7 @@ a.hero-info-card:hover {
   gap: 12px;
 }
 
-/* 6B. SECCIÓN OPINIONES DE GOOGLE MAPS (#opiniones)
+/* 6B. SECCIÓN OPINIONES DE CLIENTES (#opiniones)
    ========================================================================== */
 .opiniones-seccion {
   padding: 64px 0 32px;
@@ -2167,7 +2167,7 @@ a.hero-info-card:hover {
   flex-grow: 1;
 }
 
-.opinion-pie-google {
+.opinion-pie {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2176,13 +2176,6 @@ a.hero-info-card:hover {
   color: var(--texto-secundario);
   padding-top: 10px;
   border-top: 1px solid var(--borde-suave);
-}
-
-.opiniones-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
 }
 
 /* 7. BANNER DE ENVÍOS SIN CARGO (#envios)
@@ -2376,7 +2369,7 @@ a.hero-info-card:hover {
 .btn-subir {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 86px;
   width: 46px;
   height: 46px;
   border-radius: 16px 5px 16px 5px;
@@ -2405,6 +2398,45 @@ a.hero-info-card:hover {
   background-color: var(--acento-primario-hover);
   border-radius: 5px 16px 5px 16px;
   transform: translateY(-4px) scale(1.06);
+}
+
+/* Acceso flotante a WhatsApp */
+.btn-whatsapp-flotante {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 95;
+  display: flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(20, 87, 48, 0.34);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-whatsapp-flotante svg {
+  width: 31px;
+  height: 31px;
+}
+
+.btn-whatsapp-flotante:hover {
+  background: #1fb85a;
+  box-shadow: 0 6px 18px rgba(20, 87, 48, 0.42);
+  transform: translateY(-3px) scale(1.05);
+}
+
+.btn-whatsapp-flotante:focus-visible {
+  outline: 3px solid var(--texto-principal);
+  outline-offset: 3px;
+}
+
+.btn-whatsapp-flotante[hidden] {
+  display: none;
 }
 
 /* 9. ADAPTABILIDAD (RESPONSIVE PARA CELULARES Y TABLETS)
@@ -2461,6 +2493,18 @@ a.hero-info-card:hover {
 }
 
 @media (max-width: 768px) {
+  .btn-whatsapp-flotante {
+    right: 14px;
+    bottom: 14px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .btn-subir {
+    right: 14px;
+    bottom: 78px;
+  }
+
   .header-inner {
     flex-wrap: wrap;
   }

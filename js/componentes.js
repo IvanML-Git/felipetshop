@@ -22,15 +22,16 @@ function escaparHTML(texto) {
     .replace(/'/g, "&#39;");
 }
 
-/**
- * Genera el enlace a WhatsApp (si está configurado) o Instagram (por defecto).
- */
+/** Genera un enlace directo al WhatsApp configurado. */
+function crearLinkWhatsApp(mensaje) {
+  const telefonoLimpio = (CONFIG_NEGOCIO.telefonoWhatsapp || "").replace(/\D/g, "");
+  if (!telefonoLimpio) return "";
+  return `https://wa.me/${telefonoLimpio}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/** Genera un enlace de consulta: WhatsApp si está configurado, Instagram si no. */
 function crearLinkConsulta(mensaje) {
-  const telefonoLimpio = CONFIG_NEGOCIO.telefonoWhatsapp.trim();
-  if (telefonoLimpio !== "5491176107264") {
-    return `https://wa.me/${telefonoLimpio}?text=${encodeURIComponent(mensaje)}`;
-  }
-  return CONFIG_NEGOCIO.instagramUrl;
+  return crearLinkWhatsApp(mensaje) || CONFIG_NEGOCIO.instagramUrl;
 }
 
 /**
@@ -174,9 +175,9 @@ function crearTarjetaOpinion(opinion) {
       </div>
       <div class="opinion-estrellas" aria-label="${estrellas} de 5 estrellas">${estrellasStr}</div>
       <p class="opinion-texto">“${escaparHTML(opinion.texto)}”</p>
-      <div class="opinion-pie-google">
+      <div class="opinion-pie">
         ${ICONOS.pin(14)}
-        <span>Reseña de Google Maps</span>
+        <span>Opinión de cliente</span>
       </div>
     </article>
   `;
@@ -212,6 +213,14 @@ function renderizarEstructuraDesdeVariables() {
   const btnIgHeader = document.getElementById("btnIgHeader");
   btnIgHeader.href = CONFIG_NEGOCIO.instagramUrl;
   btnIgHeader.innerHTML = `${ICONOS.instagram}<span>${escaparHTML(CONFIG_NEGOCIO.instagramUsuario)}</span>`;
+
+  const btnWhatsappFlotante = document.getElementById("btnWhatsappFlotante");
+  const enlaceWhatsapp = crearLinkWhatsApp(CONFIG_NEGOCIO.mensajeConsultaGeneral);
+  if (enlaceWhatsapp) {
+    btnWhatsappFlotante.href = enlaceWhatsapp;
+  } else {
+    btnWhatsappFlotante.hidden = true;
+  }
 
   document.getElementById("btnCarritoIcono").innerHTML = ICONOS.carrito(17);
 
@@ -362,42 +371,32 @@ function renderizarEstructuraDesdeVariables() {
     .map(crearTarjetaSucursal)
     .join("");
 
-  // 7. Opiniones de Google Maps
+  // 7. Opiniones de clientes
   document.getElementById("opinionesCabecera").innerHTML = `
     <div>
-      <h2>${escaparHTML(OPINIONES_MAPS.titulo)}</h2>
-      <p>${escaparHTML(OPINIONES_MAPS.subtitulo)}</p>
+      <h2>${escaparHTML(OPINIONES_CLIENTES.titulo)}</h2>
+      <p>${escaparHTML(OPINIONES_CLIENTES.subtitulo)}</p>
     </div>
     <div class="opiniones-rating-pill">
-      <span class="opiniones-puntaje">${escaparHTML(OPINIONES_MAPS.puntajePromedio)}</span>
+      <span class="opiniones-puntaje">${escaparHTML(OPINIONES_CLIENTES.puntajePromedio)}</span>
       <div>
         <span class="opiniones-estrellas-fila" aria-hidden="true">★★★★★</span>
-        <span class="opiniones-sub-count">${escaparHTML(OPINIONES_MAPS.cantidadTexto)}</span>
+        <span class="opiniones-sub-count">${escaparHTML(OPINIONES_CLIENTES.cantidadTexto)}</span>
       </div>
     </div>
   `;
 
   const opinionesAviso = document.getElementById("opinionesAviso");
-  if (OPINIONES_MAPS.esMuestra) {
+  if (OPINIONES_CLIENTES.esMuestra) {
     opinionesAviso.hidden = false;
     opinionesAviso.innerHTML = `
-      <strong>Espacio listo para tus reseñas reales:</strong> editá el bloque <code>OPINIONES_MAPS</code> dentro de <code>js/variables.js</code> para pegar las opiniones reales que dejaron tus clientes en Google Maps.
+      <strong>Opiniones de ejemplo:</strong> editá el bloque <code>OPINIONES_CLIENTES</code> dentro de <code>js/variables.js</code> para cargar los comentarios reales de tus clientes.
     `;
   }
 
-  document.getElementById("opinionesGrilla").innerHTML = OPINIONES_MAPS.items
+  document.getElementById("opinionesGrilla").innerHTML = OPINIONES_CLIENTES.items
     .map(crearTarjetaOpinion)
     .join("");
-
-  document.getElementById("opinionesAcciones").innerHTML = SUCURSALES.map((s) => {
-    const urls = crearUrlsMapa(s);
-    return `
-      <a href="${urls.search}" target="_blank" rel="noopener" class="btn-secundario">
-        ${ICONOS.externo}
-        Ver opiniones de ${escaparHTML(s.nombreCorto)} en Google Maps
-      </a>
-    `;
-  }).join("");
 
   // 8. Banner Envíos
   document.getElementById("enviosIconoCaja").innerHTML = ICONOS.camion(32, "#ffffff", 2);

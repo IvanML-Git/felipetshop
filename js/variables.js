@@ -122,17 +122,17 @@ const SUCURSALES = [
 ];
 
 /* ==========================================================================
-   SECCIÓN EDITABLE: OPINIONES DE GOOGLE MAPS
+   SECCIÓN EDITABLE: OPINIONES DE CLIENTES
    ==========================================================================
-   Reemplazá estos ejemplos con las reseñas reales que tus clientes dejaron
-   en Google Maps (nombre, sucursal, estrellas de 1 a 5 y texto exacto).
+   Reemplazá estos ejemplos con las opiniones reales de tus clientes
+   (nombre, sucursal, estrellas de 1 a 5 y texto exacto).
    Cuando cargues las reales, cambiá `esMuestra: true` a `esMuestra: false`.
    ========================================================================== */
-const OPINIONES_MAPS = {
-  titulo: "Lo que dicen en Google Maps",
+const OPINIONES_CLIENTES = {
+  titulo: "Lo que dicen nuestros clientes",
   subtitulo: "Reseñas de clientes que nos visitan en Lugano y Lomas del Mirador.",
   puntajePromedio: "5.0",
-  cantidadTexto: "Opiniones de ustedes en Google Maps",
+  cantidadTexto: "Reseñas de muestra",
   esMuestra: true,
   items: [
     {
