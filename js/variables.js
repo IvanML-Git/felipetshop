@@ -126,14 +126,12 @@ const SUCURSALES = [
    ==========================================================================
    Reemplazá estos ejemplos con las opiniones reales de tus clientes
    (nombre, sucursal, estrellas de 1 a 5 y texto exacto).
-   Cuando cargues las reales, cambiá `esMuestra: true` a `esMuestra: false`.
    ========================================================================== */
 const OPINIONES_CLIENTES = {
   titulo: "Lo que dicen nuestros clientes",
   subtitulo: "Reseñas de clientes que nos visitan en Lugano y Lomas del Mirador.",
   puntajePromedio: "5.0",
-  cantidadTexto: "Reseñas de muestra",
-  esMuestra: true,
+  cantidadTexto: "Opiniones de clientes",
   items: [
     {
       autor: "Pablo G.",

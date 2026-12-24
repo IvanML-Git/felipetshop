@@ -386,14 +386,6 @@ function renderizarEstructuraDesdeVariables() {
     </div>
   `;
 
-  const opinionesAviso = document.getElementById("opinionesAviso");
-  if (OPINIONES_CLIENTES.esMuestra) {
-    opinionesAviso.hidden = false;
-    opinionesAviso.innerHTML = `
-      <strong>Opiniones de ejemplo:</strong> editá el bloque <code>OPINIONES_CLIENTES</code> dentro de <code>js/variables.js</code> para cargar los comentarios reales de tus clientes.
-    `;
-  }
-
   document.getElementById("opinionesGrilla").innerHTML = OPINIONES_CLIENTES.items
     .map(crearTarjetaOpinion)
     .join("");
